@@ -1,5 +1,5 @@
 const CORES = ["#c2413b", "#b0561a", "#2563b8", "#23804a", "#8a5a2b", "#0f7c86", "#7044b0", "#b83280", "#5b7416", "#4f5f8f"];
-const PADRAO = ["Português", "Redação", "Matemática", "Ciências", "História", "Geografia", "Inglês", "Arte", "Educação Física", "Ensino Religioso"];
+const PADRAO = ["Português", "Redação", "Matemática", "Ciências", "História", "Geografia", "Inglês", "Arte", "Educação Física"];
 const COLUNAS = {
   Disciplinas: ["Disciplina"],
   Materiais: ["Disciplina", "Trimestre", "Avaliação", "Título", "Tipo", "Link", "Observação", "Estudado"],
