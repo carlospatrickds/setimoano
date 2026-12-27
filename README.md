@@ -12,6 +12,10 @@ A planilha precisa estar compartilhada como "Qualquer pessoa com o link: Leitor"
 
 O site e a planilha são públicos: não escreva nome completo, escola ou outros dados pessoais.
 
+## Média
+
+Média do trimestre = (A1 + A2 + A3) ÷ 3, exibida quando as três notas existem. `REGRA_AVALIACAO`, em `config.js`, define como prova e trabalhos formam a nota da A1 e da A2.
+
 ## Publicar
 
 No GitHub: Settings > Pages > Deploy from a branch > `main` > `/ (root)`.

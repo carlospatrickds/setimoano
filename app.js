@@ -81,17 +81,36 @@ async function atualizar() {
   botao.textContent = "Atualizar";
 }
 
-function numero(v) {
-  if (v == null || v === "") return null;
+function valor(v) {
+  if (v == null || String(v).trim() === "") return null;
   const n = Number(String(v).replace(",", "."));
-  return Number.isFinite(n) ? n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : null;
+  return Number.isFinite(n) ? n : null;
+}
+
+function numero(v) {
+  const n = valor(v);
+  return n == null ? null : n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
+// Nota da A1 ou da A2. Sem a nota da prova, a avaliação ainda não tem nota.
+function notaAvaliacao(notas, nome) {
+  const prova = valor(notas[nome + " Prova"]);
+  const trabalhos = valor(notas[nome + " Trabalhos"]);
+  if (prova == null || trabalhos == null || REGRA_AVALIACAO === "prova") return prova;
+  return REGRA_AVALIACAO === "media" ? (prova + trabalhos) / 2 : prova + trabalhos;
+}
+
+// Média do trimestre: só aparece quando as três notas existem.
+function mediaTrimestre(notas) {
+  const tres = [notaAvaliacao(notas, "A1"), notaAvaliacao(notas, "A2"), valor(notas["A3 Coordenação"])];
+  return tres.includes(null) ? null : tres.reduce((a, b) => a + b) / 3;
 }
 
 const notasDe = (disciplina, tri) =>
   dados.Notas.find((n) => simples(n.Disciplina) === simples(disciplina) && trimestreDe(n) === tri) || {};
 
-function campoNota(rotulo, valor) {
-  const n = numero(valor);
+function campoNota(rotulo, nota) {
+  const n = numero(nota);
   return el("div", {}, el("dt", {}, rotulo), el("dd", { class: n ? null : "vazia" }, n || "Sem nota"));
 }
 
@@ -110,8 +129,9 @@ function itemMaterial(m) {
 function cartaoAvaliacao(nome, disciplina, tri, notas) {
   const itens = dados.Materiais.filter((m) =>
     simples(m.Disciplina) === simples(disciplina) && trimestreDe(m) === tri && simples(m["Avaliação"]) === simples(nome));
+  const total = numero(notaAvaliacao(notas, nome));
   return el("section", { class: "cartao" },
-    el("h2", {}, nome),
+    el("div", { class: "cabeca" }, el("h2", {}, nome), total ? el("strong", {}, `Nota ${total}`) : null),
     el("dl", { class: "notas" },
       campoNota("Prova", notas[nome + " Prova"]),
       campoNota("Trabalhos", notas[nome + " Trabalhos"])),
@@ -123,6 +143,7 @@ function cartaoAvaliacao(nome, disciplina, tri, notas) {
 function paginaDisciplina(d, tri) {
   const notas = notasDe(d.nome, tri);
   const a3 = numero(notas["A3 Coordenação"]);
+  const media = numero(mediaTrimestre(notas));
   return [
     el("h1", {}, d.nome),
     seletor(tri, (t) => `#/${d.slug}/${t}`),
@@ -131,7 +152,10 @@ function paginaDisciplina(d, tri) {
       cartaoAvaliacao("A2", d.nome, tri, notas),
       el("section", { class: "cartao a3" },
         el("div", {}, el("h2", {}, "A3"), el("p", { class: "sub" }, "Nota da coordenação")),
-        el("strong", { class: a3 ? null : "vazia" }, a3 || "Sem nota"))),
+        el("strong", { class: a3 ? null : "vazia" }, a3 || "Sem nota")),
+      el("section", { class: "cartao a3 media" },
+        el("div", {}, el("h2", {}, "Média do trimestre"), el("p", { class: "sub" }, "(A1 + A2 + A3) ÷ 3")),
+        el("strong", { class: media ? null : "vazia" }, media || "Faltam notas"))),
   ];
 }
 
@@ -148,6 +172,7 @@ function paginaInicio(lista, tri) {
     return el("tr", {},
       el("th", { scope: "row" }, el("a", { href: `#/${d.slug}/${tri}`, cor: d.cor }, d.nome)),
       ...COLUNAS.Notas.slice(2).map((c) => celula(n[c])),
+      celula(mediaTrimestre(n)),
       el("td", { class: materiais.length ? null : "vazia" }, materiais.length ? `${feitos} de ${materiais.length}` : "–"));
   };
   const th = (t, attrs = {}) => el("th", { scope: "col", ...attrs }, t);
@@ -158,7 +183,7 @@ function paginaInicio(lista, tri) {
     el("div", { class: "rolagem", tabindex: "0", role: "region", "aria-label": "Tabela de notas" },
       el("table", {},
         el("thead", {},
-          el("tr", {}, th("Disciplina", { rowspan: 2 }), th("A1", { colspan: 2, scope: "colgroup" }), th("A2", { colspan: 2, scope: "colgroup" }), th("A3", { scope: "colgroup" }), th("Materiais")),
+          el("tr", {}, th("Disciplina", { rowspan: 2 }), th("A1", { colspan: 2, scope: "colgroup" }), th("A2", { colspan: 2, scope: "colgroup" }), th("A3", { scope: "colgroup" }), th("Média", { rowspan: 2 }), th("Materiais")),
           el("tr", {}, th("Prova"), th("Trabalhos"), th("Prova"), th("Trabalhos"), th("Coordenação"), th("estudados"))),
         el("tbody", {}, ...lista.map(linha)))),
   ];

@@ -53,6 +53,10 @@ h3 { margin: 20px 0 8px; font-size: 15px; color: var(--suave); }
 .a3 strong { font-size: 26px; font-variant-numeric: tabular-nums; }
 .a3 strong.vazia { font-size: 16px; }
 
+.media { border-color: var(--cor); border-width: 2px; }
+.cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cabeca strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+
 .rolagem { overflow-x: auto; background: var(--papel); border: 1px solid var(--linha); border-radius: 10px; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { padding: 11px 14px; text-align: center; border-top: 1px solid var(--linha); white-space: nowrap; }
